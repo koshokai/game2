@@ -52,3 +52,10 @@ python3 -m http.server 8000
 
 浏览器打开 `http://localhost:8000`。手机上打开后选择“添加到主屏幕”即可像 App 一样离线玩。
 发布到网上：在仓库 Settings → Pages 里选择从分支部署。
+
+## 文件
+
+- `index.html` 界面 · `style.css` 样式 · `game.js` 规则与玩法
+- `map.js` 水墨村落地图：宣纸、干笔小路、剪影村民；谣言像墨一样沿小路渗开，识破时金光一闪、盖上骗术印章
+- `ink.js` 水墨剪影人物库（骨骼步态、身体语言），和《晴雨保险行》同一套
+- `manifest.webmanifest`、`sw.js`、`icons/` 让它可以安装、离线运行
