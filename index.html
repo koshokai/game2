@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#1b2340">
+<meta name="theme-color" content="#2b2a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="谣言实验室">
 <meta name="description" content="先当一条谣言，再当辟谣员：在游戏里学会识破逻辑谬误。">
@@ -16,32 +16,36 @@
 <body>
 <div id="app">
 
-  <section id="screen-start" class="screen active">
-    <div class="logo">🗯️</div>
-    <h1>谣言实验室</h1>
-    <p class="tagline">想知道谣言为什么骗得了人？<br>先<b>当一回谣言</b>，再<b>当一回辟谣员</b>。</p>
-    <div class="goal-card">
-      <div><b>上半场 · 我是谣言</b>：8 步之内让 6 个村民相信你</div>
-      <div><b>下半场 · 我是辟谣员</b>：6 轮之内，别让相信谣言的人达到 4 个</div>
-      <div><b>窍门</b>：每个人只吃某一种“骗术”，听听他的口头禅</div>
+  <!-- 舞台：水墨村落地图 -->
+  <div id="stage">
+    <canvas id="map"></canvas>
+    <div class="hud" id="hud" hidden>
+      <div class="hud-cell"><small id="hud-mode">我是谣言</small><b><span id="hud-bel">1</span><span class="of" id="hud-bel-goal">/ 6</span></b><small>相信的人</small></div>
+      <div class="hud-cell right"><small id="hud-turn-label">剩余步数</small><b id="hud-turn">8</b></div>
+      <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
     </div>
-    <button class="btn primary big" id="btn-p1">上半场：我是谣言</button>
+    <div class="title-plaque" id="plaque">
+      <div class="seal">谣</div>
+      <h1>谣言实验室</h1>
+    </div>
+  </div>
+
+  <section id="screen-start" class="screen active">
+    <p class="lead">想知道谣言为什么骗得了人？先<b>当一回谣言</b>，再<b>当一回辟谣员</b>。</p>
+    <div class="ledger-card">
+      <div class="kv"><span>上半</span><b>我是谣言：8 步之内让 6 个村民相信你</b></div>
+      <div class="kv"><span>下半</span><b>我是辟谣员：6 轮之内，别让相信谣言的人达到 4 个</b></div>
+      <div class="kv"><span>窍门</span><b>每个人只吃某一种骗术，听听他的口头禅</b></div>
+    </div>
+    <button class="btn primary big" id="btn-p1">上半场 · 我是谣言</button>
     <div class="row">
-      <button class="btn ghost" id="btn-p2" disabled>🔒 下半场：辟谣员</button>
-      <button class="btn ghost" id="btn-dex-start">📖 骗术图鉴</button>
+      <button class="btn ghost" id="btn-p2" disabled>下半场 · 辟谣员</button>
+      <button class="btn ghost" id="btn-dex-start">骗术图鉴</button>
     </div>
   </section>
 
   <section id="screen-game" class="screen">
-    <header class="hud">
-      <div class="hud-item"><span class="hud-label" id="hud-mode">我是谣言</span></div>
-      <div class="hud-item"><span class="hud-label">相信的人</span><span id="hud-bel" class="hud-val">1</span><span class="hud-label" id="hud-bel-goal">/ 6</span></div>
-      <div class="hud-item"><span class="hud-label" id="hud-turn-label">剩余步数</span><span id="hud-turn" class="hud-val">8</span></div>
-      <button class="icon-btn" id="btn-pause" aria-label="暂停">⏸</button>
-    </header>
-
-    <div class="info" id="rumor-line"></div>
-    <div class="village" id="village"><svg id="edges"></svg></div>
+    <div class="rumor" id="rumor-line"></div>
     <div class="info" id="info">点一个<b>发光</b>的村民，选一种说法去骗他。</div>
 
     <!-- 上半场：骗术卡 -->
@@ -50,26 +54,26 @@
     <!-- 下半场：谣言动向 + 疫苗 -->
     <div id="p2-panel" hidden>
       <div class="threats" id="threats"></div>
-      <div class="goalbar" style="margin:8px 0 6px"><span class="tokens">疫苗 <b id="tokens">2</b> 支</span><span>选村民，再选他要学会识破的骗术</span></div>
+      <div class="goalbar"><span class="tokens">还能教 <b id="tokens">2</b> 次</span><span>先点村民，再选他要学会识破的骗术</span></div>
       <div class="vaccines" id="vaccines"></div>
-      <button class="btn primary big" id="btn-resolve" style="margin-top:8px">让谣言行动</button>
+      <button class="btn primary big" id="btn-resolve">让谣言行动</button>
     </div>
   </section>
 
   <section id="screen-msg" class="overlay" hidden>
-    <div class="panel">
-      <div class="night-art" id="msg-art">💡</div>
-      <h2 id="msg-title"></h2>
+    <div class="panel paper">
+      <div class="big-seal" id="msg-art">破</div>
+      <div class="panel-title" id="msg-title"></div>
       <div id="msg-body" class="ledger"></div>
       <button class="btn primary" id="btn-msg">好</button>
     </div>
   </section>
 
   <section id="screen-end" class="screen">
-    <div class="end-art" id="end-art">🏆</div>
-    <h1 id="end-title"></h1>
-    <p id="end-sub" class="tagline"></p>
-    <div class="goal-card" id="end-review"></div>
+    <div class="big-seal" id="end-art">胜</div>
+    <div class="panel-title big" id="end-title"></div>
+    <p id="end-sub" class="lead center"></p>
+    <div class="ledger-card" id="end-review"></div>
     <div class="row">
       <button class="btn primary" id="btn-again">再来一次</button>
       <button class="btn ghost" id="btn-next">下一步</button>
@@ -78,22 +82,23 @@
   </section>
 
   <section id="screen-dex" class="overlay" hidden>
-    <div class="panel">
-      <h2>📖 骗术图鉴</h2>
+    <div class="panel paper">
+      <div class="panel-title">骗术图鉴</div>
       <div id="dex-list"></div>
-      <button class="btn primary" id="btn-dex-close">关闭</button>
+      <button class="btn primary" id="btn-dex-close">合上</button>
     </div>
   </section>
 
   <section id="screen-pause" class="overlay" hidden>
-    <div class="panel">
-      <h2>暂停</h2>
+    <div class="panel paper">
+      <div class="panel-title">歇一会儿</div>
       <button class="btn primary" id="btn-resume">继续</button>
       <button class="btn ghost" id="btn-quit">回到首页</button>
     </div>
   </section>
-  <div class="toast" id="toast"></div>
 </div>
+<script src="ink.js"></script>
+<script src="map.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

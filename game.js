@@ -5,27 +5,27 @@
   // ---------------- 五种骗术（逻辑谬误） ----------------
   const TRICKS = {
     crowd: {
-      name: "从众", color: "#ff6b4a",
+      name: "从众", color: "#c8553d", seal: "众",
       def: "很多人都信，所以是真的",
       debunk: "信的人多，不代表它是真的。一千个人说错，还是错。",
     },
     authority: {
-      name: "假权威", color: "#7b61ff",
+      name: "假权威", color: "#6c5b9e", seal: "权",
       def: "有名的人说的，所以是真的——可他根本不懂这一行",
       debunk: "明星、老板、网红不一定懂这件事。要看他拿出什么证据，而不是他有多出名。",
     },
     sample: {
-      name: "以偏概全", color: "#ffb627",
+      name: "以偏概全", color: "#b8862a", seal: "偏",
       def: "拿一两个例子，当成所有情况",
       debunk: "一两个例子说明不了全部。要问：别的人呢？一共查了多少个？",
     },
     posthoc: {
-      name: "先后当因果", color: "#2ec4b6",
+      name: "先后当因果", color: "#3e8a7e", seal: "因",
       def: "先发生的事，就当成后来那件事的原因",
       debunk: "先发生，不等于是原因。可能只是碰巧，也可能另有原因。",
     },
     fear: {
-      name: "吓唬", color: "#e63946",
+      name: "吓唬", color: "#a8323e", seal: "吓",
       def: "吓你、催你，不给你时间想",
       debunk: "吓人不是证据。越是催你赶紧转发，越要停下来核实。",
     },
@@ -83,16 +83,16 @@
 
   // ---------------- 村子 ----------------
   const VILLAGERS = [
-    { face: "🧑", name: "阿强", weak: "crowd", motto: "大家都买的，准没错！", x: 50, y: 50 },
-    { face: "👵", name: "王奶奶", weak: "authority", motto: "电视上那个名人说的，肯定对。", x: 20, y: 17 },
-    { face: "👦", name: "小虎", weak: "crowd", motto: "班里同学都这么说！", x: 50, y: 13 },
-    { face: "👩", name: "李婶", weak: "fear", motto: "哎呀，万一出事了怎么办！", x: 80, y: 17 },
-    { face: "👴", name: "孙爷爷", weak: "posthoc", motto: "那年扫帚星一出来，就闹了旱灾。", x: 12, y: 52 },
-    { face: "👨‍🦳", name: "张伯", weak: "sample", motto: "我邻居就是这样，所以都这样。", x: 88, y: 52 },
-    { face: "👩‍🏫", name: "周老师", weak: "authority", motto: "名气这么大的人，说话还能有错？", x: 20, y: 86 },
-    { face: "🧔", name: "赵哥", weak: "posthoc", motto: "我穿红袜子那天就赢了，红袜子转运！", x: 50, y: 87 },
-    { face: "👧", name: "小美", weak: "fear", motto: "好可怕！我要马上告诉所有人！", x: 80, y: 86 },
-    { face: "👨‍🍳", name: "钱厨子", weak: "sample", motto: "我做过一回就知道了，都一个样。", x: 32, y: 52 },
+    { look: "youth", s: 0.4, name: "阿强", weak: "crowd", motto: "大家都买的，准没错！", x: 50, y: 50 },
+    { look: "granny", s: 0.36, name: "王奶奶", weak: "authority", motto: "电视上那个名人说的，肯定对。", x: 20, y: 17 },
+    { look: "boy", s: 0.31, name: "小虎", weak: "crowd", motto: "班里同学都这么说！", x: 50, y: 13 },
+    { look: "auntie", s: 0.37, name: "李婶", weak: "fear", motto: "哎呀，万一出事了怎么办！", x: 80, y: 17 },
+    { look: "grandpa", s: 0.38, name: "孙爷爷", weak: "posthoc", motto: "那年扫帚星一出来，就闹了旱灾。", x: 12, y: 52 },
+    { look: "uncle", s: 0.4, name: "张伯", weak: "sample", motto: "我邻居就是这样，所以都这样。", x: 88, y: 52 },
+    { look: "teacher", s: 0.38, name: "周老师", weak: "authority", motto: "名气这么大的人，说话还能有错？", x: 20, y: 86 },
+    { look: "bro", s: 0.4, name: "赵哥", weak: "posthoc", motto: "我穿红袜子那天就赢了，红袜子转运！", x: 50, y: 87 },
+    { look: "girl", s: 0.31, name: "小美", weak: "fear", motto: "好可怕！我要马上告诉所有人！", x: 80, y: 86 },
+    { look: "cook", s: 0.4, name: "钱厨子", weak: "sample", motto: "我做过一回就知道了，都一个样。", x: 32, y: 52 },
   ];
   const EDGES = [[0, 2], [0, 9], [0, 5], [0, 7], [0, 3], [1, 2], [2, 3], [1, 4], [4, 9], [1, 9],
     [3, 5], [5, 8], [4, 6], [6, 7], [7, 8], [6, 9]];
@@ -106,13 +106,18 @@
   const rnd = (n) => Math.floor(Math.random() * n);
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const screens = ["screen-start", "screen-game", "screen-end"];
-  function show(id) { screens.forEach((s) => $(s).classList.toggle("active", s === id)); window.scrollTo(0, 0); }
-  function msg(art, title, body, cb) {
-    $("msg-art").textContent = art; $("msg-title").textContent = title; $("msg-body").innerHTML = body;
+  function show(id) {
+    screens.forEach((s) => $(s).classList.toggle("active", s === id));
+    $("plaque").hidden = id !== "screen-start";
+    $("hud").hidden = id !== "screen-game";
+    window.scrollTo(0, 0);
+  }
+  function msg(art, title, body, cb, tone) {
+    $("msg-art").textContent = art; $("msg-art").className = "big-seal" + (tone ? " " + tone : ""); $("msg-title").textContent = title; $("msg-body").innerHTML = body;
     $("screen-msg").hidden = false;
     $("btn-msg").onclick = () => { $("screen-msg").hidden = true; if (cb) cb(); };
   }
-  const dot = (t) => `<i class="dot" style="background:${TRICKS[t].color}"></i>`;
+  const dot = (t) => `<i class="dot" style="background:${TRICKS[t].color}">${TRICKS[t].seal}</i>`;
 
   const SAVE_KEY = "yaoyan-save-v1";
   const save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })();
@@ -130,52 +135,50 @@
     return !x.believer && !x.clear && NB[i].some((j) => G.v[j].believer);
   };
 
-  // ---------------- 绘制村子 ----------------
-  function drawVillage() {
-    const box = $("village");
-    box.querySelectorAll(".vnode").forEach((n) => n.remove());
-    const svg = $("edges");
-    let lines = "";
-    EDGES.forEach(([a, b]) => {
-      const A = VILLAGERS[a], B = VILLAGERS[b];
-      const th = G.threats && G.threats.some((t) => (t.target === a && G.v[b].believer) || (t.target === b && G.v[a].believer));
-      lines += `<line x1="${A.x}%" y1="${A.y}%" x2="${B.x}%" y2="${B.y}%" class="${th ? "threat" : ""}"/>`;
-    });
-    svg.innerHTML = lines;
-    G.v.forEach((x) => {
-      const n = document.createElement("div");
-      let cls = "vnode";
-      if (x.believer) cls += " believer";
-      else if (x.clear) cls += " clear";
-      if (G.phase === 1 && reachable(x.i)) cls += " reach";
-      if (G.phase === 2 && G.threats && G.threats.some((t) => t.target === x.i)) cls += " target";
-      if (G.sel === x.i) cls += " sel";
-      if (G.flip === x.i) cls += " flip";
-      n.className = cls;
-      n.style.left = x.x + "%"; n.style.top = x.y + "%";
-      const shields = TYPES.filter((t) => x.immune[t]).map((t) => `<i style="background:${TRICKS[t].color}"></i>`).join("");
-      n.innerHTML = `<div class="vface">${x.face}</div><div class="vname">${x.name}</div><div class="shields">${shields}</div>`;
-      n.onclick = () => tapVillager(x.i);
-      box.appendChild(n);
-    });
-    G.flip = null;
-    $("hud-bel").textContent = believers();
-  }
+  // ---------------- 村子（水墨地图） ----------------
+  const VM = window.VillageMap;
+  VM.init($("map"), VILLAGERS, EDGES, (i) => ({ key: VILLAGERS[i].look, s: VILLAGERS[i].s }));
+  const idleVillage = freshVillage();
+  VM.bind(() => {
+    if (!G || !$("screen-game").classList.contains("active") && !$("screen-end").classList.contains("active")) return { v: idleVillage, tricks: TRICKS };
+    const st = { v: G.v, sel: G.sel, tricks: TRICKS };
+    if (G.phase === 1 && !G.busy) st.reach = new Set(G.v.filter((x) => reachable(x.i)).map((x) => x.i));
+    if (G.phase === 2 && G.threats && G.threats.length) {
+      st.targets = new Set(G.threats.map((t) => t.target));
+      st.threatEdges = [];
+      G.threats.forEach((t) => NB[t.target].forEach((j) => { if (G.v[j].believer) st.threatEdges.push([j, t.target]); }));
+    }
+    return st;
+  });
+  VM.onPick((i) => { if (G && $("screen-game").classList.contains("active") && !G.busy) tapVillager(i); });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sourceOf = (i) => NB[i].find((j) => G.v[j].believer);
+  function drawVillage() { $("hud-bel").textContent = believers(); }
+
+  // 首页：村里人交头接耳，墨迹沿小路来回走
+  (async function whisper() {
+    for (;;) {
+      await sleep(1800 + Math.random() * 1600);
+      if (!$("screen-start").classList.contains("active")) continue;
+      const [a, b] = EDGES[rnd(EDGES.length)];
+      VM.spread(a, b, false);
+    }
+  })();
 
   function tapVillager(i) {
     G.sel = i;
     const x = G.v[i];
     let state = x.believer ? "（已经信了）" : x.clear ? "（已经识破了）" : "";
     const imm = TYPES.filter((t) => x.immune[t]).map((t) => TRICKS[t].name);
-    let html = `<b>${x.face} ${x.name}</b>${state}<br><span class="quote">口头禅：“${x.motto}”</span>`;
+    let html = `<b>${x.name}</b>${state}<br><span class="quote">口头禅：“${x.motto}”</span>`;
     if (imm.length) html += `<br><small>已经会识破：${imm.join("、")}</small>`;
     if (G.phase === 1) {
-      if (reachable(i)) html += `<br>👉 选一张骗术卡去骗他`;
+      if (reachable(i)) html += `<br>→ 选下面一张骗术卡去骗他`;
       else if (!x.believer && !x.clear) html += `<br><small>他身边还没有人信，谣言传不到他。</small>`;
     }
     $("info").innerHTML = html;
     drawVillage();
-    if (G.phase === 1) drawHand(); else drawVaccines();
+    if (G.phase === 1) drawHand(); else { drawThreats(); drawVaccines(); }
   }
 
   // ---------------- 上半场：我是谣言 ----------------
@@ -185,7 +188,7 @@
     $("hud-bel-goal").textContent = "/ " + P1.goal;
     $("hud-turn-label").textContent = "剩余步数";
     $("hud-turn").textContent = G.moves;
-    $("rumor-line").innerHTML = `🗯️ 你是一条谣言：“<b>${P1_RUMOR}</b>”。<br>阿强已经信了你。从他身边的人开始传。`;
+    $("rumor-line").innerHTML = `你是一条谣言：“<b>${P1_RUMOR}</b>”。<br><small>阿强已经信了你，从他身边的人开始传。</small>`;
     $("info").innerHTML = "点一个<b>发光</b>的村民，看看他的口头禅，再选一种说法去骗他。";
     $("hand").hidden = false; $("p2-panel").hidden = true;
     show("screen-game");
@@ -194,42 +197,53 @@
 
   function drawHand() {
     const h = $("hand");
-    const can = G.sel !== null && reachable(G.sel);
+    const can = !G.busy && G.sel !== null && reachable(G.sel);
     h.innerHTML = TYPES.map((t) =>
       `<button class="card-trick" data-t="${t}" ${can ? "" : "disabled"}>` +
       `<div class="tname">${dot(t)}${TRICKS[t].name}</div><div>${P1_LINES[t]}</div></button>`).join("");
     h.querySelectorAll("button").forEach((b) => (b.onclick = () => playTrick(b.dataset.t)));
   }
 
-  function playTrick(t) {
+  async function playTrick(t) {
+    if (G.busy) return;
     const i = G.sel, x = G.v[i];
+    G.busy = true;
     G.moves--;
     $("hud-turn").textContent = G.moves;
-    let body;
-    if (x.weak === t && !x.immune[t]) {
+    drawHand();
+    const ok = x.weak === t && !x.immune[t];
+    await VM.spread(sourceOf(i), i, ok);
+    if (ok) {
       x.believer = true;
       save.seen[t] = true; persist();
-      body = `<div>${x.face} <b>${x.name}</b>：“啊？真的吗！我得赶紧告诉别人！”</div>` +
-        `<div class="small">“${TRICKS[t].name}”正好戳中了他——他的口头禅就是“${x.motto}”</div>`;
       G.log.push({ who: x.name, t, ok: true });
-      G.flip = i;
       G.sel = null;
-      drawVillage(); drawHand();
-      $("info").innerHTML = body;
+      VM.believe(i);
+      drawVillage();
+      $("info").innerHTML = `<div><b>${x.name}</b>：“啊？真的吗！我得赶紧告诉别人！”</div>` +
+        `<small>“${TRICKS[t].name}”正好戳中了他——他的口头禅就是“${x.motto}”</small>`;
+      await sleep(900);
+      G.busy = false;
+      drawHand();
       return afterP1Move();
     }
     // 识破：自己清醒，还把识破的理由告诉邻居
     x.clear = true;
     x.immune[t] = true;
+    VM.seeThrough(i);
     const told = [];
-    NB[i].forEach((j) => { const y = G.v[j]; if (!y.believer && !y.immune[t]) { y.immune[t] = true; told.push(y.name); } });
+    await sleep(700);
+    NB[i].forEach((j, n) => { const y = G.v[j]; if (!y.believer && !y.immune[t]) { y.immune[t] = true; told.push(y.name); setTimeout(() => VM.stamp(j, TRICKS[t].seal, TRICKS[t].color), n * 160); } });
     G.log.push({ who: x.name, t, ok: false });
-    G.sel = null; G.flip = i;
-    drawVillage(); drawHand();
-    body = `<div>${x.face} <b>${x.name}</b>：“这是<b>${TRICKS[t].name}</b>吧？${TRICKS[t].debunk}”</div>` +
+    G.sel = null;
+    drawVillage();
+    await sleep(told.length ? 900 : 300);
+    G.busy = false;
+    drawHand();
+    const body = `<div><b>${x.name}</b>：“这是<b>${TRICKS[t].name}</b>吧？${TRICKS[t].debunk}”</div>` +
       (told.length ? `<div class="small">他还把这个道理讲给了 ${told.join("、")} 听——他们以后不吃“${TRICKS[t].name}”这一套了。</div>` : "") +
       `<div class="small">他的口头禅是“${x.motto}”，你本该用“${TRICKS[x.weak].name}”。</div>`;
-    msg("💡", `${x.name} 识破了你！`, body, afterP1Move);
+    msg("破", `${x.name} 识破了你！`, body, afterP1Move, "jade");
   }
 
   function afterP1Move() {
@@ -240,15 +254,15 @@
   }
 
   function endP1(win) {
-    $("end-art").textContent = win ? "🗯️" : "💡";
+    $("end-art").textContent = win ? "谣" : "破"; $("end-art").className = "big-seal" + (win ? " purple" : " jade");
     $("end-title").textContent = win ? "谣言传开了！" : "谣言被识破了";
     $("end-sub").innerHTML = win
       ? `${believers()} 个村民信了“${P1_RUMOR}”。<br>现在你知道谣言是怎么钻空子的了——下半场，换你来守护村子。`
       : `只有 ${believers()} 个人信了你。<br>每个人只吃一种骗术：先读懂他的口头禅，再选说法。`;
     $("end-review").innerHTML = "<h3>这一局的骗术</h3>" + G.log.map((l) =>
-      `<div>${dot(l.t)} 对${l.who}用“${TRICKS[l.t].name}” —— ${l.ok ? "✅ 信了" : "❌ 被识破"}</div>`).join("") +
+      `<div>${dot(l.t)} 对${l.who}用“${TRICKS[l.t].name}” —— ${l.ok ? '<span class="tag no">信了</span>' : '<span class="tag ok">被识破</span>'}</div>`).join("") +
       `<p class="small">骗人的套路，你现在比谁都熟。这正是下半场需要的本事。</p>`;
-    if (win) { save.p1 = true; persist(); $("btn-p2").disabled = false; $("btn-p2").textContent = "🛡️ 下半场：辟谣员"; }
+    if (win) { save.p1 = true; persist(); $("btn-p2").disabled = false; }
     $("btn-next").textContent = win ? "下半场：我是辟谣员" : "看看骗术图鉴";
     $("btn-next").onclick = win ? startP2 : openDex;
     $("btn-again").onclick = startP1;
@@ -263,7 +277,7 @@
     $("hud-mode").textContent = "我是辟谣员";
     $("hud-bel-goal").textContent = "/ " + P2.lose;
     $("hud-turn-label").textContent = "第几轮";
-    $("rumor-line").innerHTML = `🛡️ 谣言又来了，阿强已经信了。每轮它会对两个人下手——<b>读它说的话，认出用的是哪种骗术</b>，提前教会那个人识破它。<br><small>教会一个人，他的邻居也会跟着学会。</small>`;
+    $("rumor-line").innerHTML = `谣言又来了，阿强已经信了。每轮它会对两个人下手——<b>读它说的话，认出用的是哪种骗术</b>，提前教会那个人识破它。<br><small>教会一个人，他的邻居也会跟着学会。</small>`;
     $("hand").hidden = true; $("p2-panel").hidden = false;
     show("screen-game");
     nextRound();
@@ -283,7 +297,7 @@
       return { target, t, line: G.bank[t].pop() };
     });
     G.sel = null;
-    $("info").innerHTML = "先读谣言要说的话，再点一个村民，教他识破某种骗术。";
+    $("info").innerHTML = "读谣言要说的话，点那张卡（或地图上的村民），再选他要学会识破的骗术。";
     drawThreats(); drawVillage(); drawVaccines();
     if (!G.threats.length) resolveRound();
   }
@@ -292,14 +306,15 @@
     $("threats").innerHTML = G.threats.map((th) => {
       const x = G.v[th.target];
       const safe = x.immune[th.t];
-      return `<div class="threat"><span class="who">🗯️ → ${x.face}${x.name}</span>：“${th.line}”</div>`;
+      return `<div class="threat${G.sel === th.target ? " sel" : ""}${safe ? " safe" : ""}" data-i="${th.target}"><span class="who">谣言 → ${x.name}</span>：“${th.line}”${safe ? '<small class="ok">他已经会识破这一招</small>' : ""}</div>`;
     }).join("");
+    $("threats").querySelectorAll(".threat").forEach((el) => (el.onclick = () => { if (!G.busy) tapVillager(+el.dataset.i); }));
     $("tokens").textContent = G.tokens;
   }
 
   function drawVaccines() {
     const box = $("vaccines");
-    const can = G.sel !== null && !G.v[G.sel].believer && G.tokens > 0;
+    const can = !G.busy && G.sel !== null && !G.v[G.sel].believer && G.tokens > 0;
     box.innerHTML = TYPES.map((t) =>
       `<button class="vac" data-t="${t}" ${can && !G.v[G.sel].immune[t] ? "" : "disabled"}>` +
       `<b>${dot(t)}${TRICKS[t].name}</b><span>${TRICKS[t].def}</span></button>`).join("");
@@ -314,48 +329,61 @@
     x.immune[t] = true;
     NB[i].forEach((j) => { const y = G.v[j]; if (!y.believer && !y.immune[t]) { y.immune[t] = true; taught.push(y.name); } });
     G.placed.push({ who: x.name, t });
+    VM.stamp(i, TRICKS[t].seal, TRICKS[t].color);
+    NB[i].forEach((j, n) => { if (taught.includes(G.v[j].name)) setTimeout(() => VM.stamp(j, TRICKS[t].seal, TRICKS[t].color), 200 + n * 140); });
     $("info").innerHTML = `你教会了 <b>${taught.join("、")}</b> 识破“${TRICKS[t].name}”：${TRICKS[t].debunk}`;
     G.sel = null;
     drawThreats(); drawVillage(); drawVaccines();
   }
 
-  function resolveRound() {
+  async function resolveRound() {
+    if (G.busy) return;
+    G.busy = true; $("btn-resolve").disabled = true; drawVaccines();
     const lines = [];
-    G.threats.forEach((th) => {
+    for (const th of G.threats) {
       const x = G.v[th.target];
-      if (x.believer) return;
+      if (x.believer) continue;
       const blocked = !!x.immune[th.t];
+      const src = sourceOf(th.target);
+      if (src !== undefined) await VM.spread(src, th.target, !blocked);
       if (blocked) {
+        VM.seeThrough(th.target);
         save.blocked[th.t] = (save.blocked[th.t] || 0) + 1;
-        lines.push(`<div>✅ ${x.face}${x.name}：“这不就是<b>${TRICKS[th.t].name}</b>吗？${TRICKS[th.t].debunk}”</div>`);
+        lines.push(`<div><span class="tag ok">识破</span><b>${x.name}</b>：“这不就是<b>${TRICKS[th.t].name}</b>吗？${TRICKS[th.t].debunk}”</div>`);
       } else {
-        x.believer = true; G.flip = th.target;
-        lines.push(`<div>❌ ${x.face}${x.name} 信了。<span class="small">谣言用的是 ${dot(th.t)}<b>${TRICKS[th.t].name}</b>：${TRICKS[th.t].def}。</span></div>`);
+        x.believer = true;
+        VM.believe(th.target);
+        lines.push(`<div><span class="tag no">上当</span><b>${x.name}</b> 信了。<span class="small">谣言用的是 ${dot(th.t)}<b>${TRICKS[th.t].name}</b>：${TRICKS[th.t].def}。</span></div>`);
       }
       G.log.push({ line: th.line, t: th.t, who: x.name, blocked });
-    });
+      drawVillage();
+      await sleep(800);
+    }
     persist();
     G.threats = [];
+    drawThreats();
     drawVillage();
+    await sleep(400);
+    G.busy = false; $("btn-resolve").disabled = false;
     const b = believers();
     const done = b >= P2.lose || G.round >= P2.rounds;
-    msg(b >= P2.lose ? "😵" : "🛡️", `第 ${G.round} 轮`, (lines.join("") || "<div>谣言没找到下手的人。</div>") +
-      `<div>现在相信谣言的人：<b>${b}</b> / ${P2.lose}</div>`, () => (done ? endP2(b < P2.lose) : nextRound()));
+    msg(b >= P2.lose ? "危" : "守", `第 ${G.round} 轮`, (lines.join("") || "<div>谣言没找到下手的人。</div>") +
+      `<div>现在相信谣言的人：<b>${b}</b> / ${P2.lose}</div>`, () => (done ? endP2(b < P2.lose) : nextRound()), b >= P2.lose ? "purple" : "jade");
   }
 
   function endP2(win) {
-    $("end-art").textContent = win ? "🏆" : "😵";
+    $("end-art").textContent = win ? "守" : "危"; $("end-art").className = "big-seal" + (win ? " jade" : " purple");
     $("end-title").textContent = win ? "村子守住了！" : "谣言占领了村子";
     $("end-sub").innerHTML = win
       ? `六轮下来，只有 ${believers()} 个人信了谣言。<br>这些话你以前一句都没见过，可你一眼就看穿了套路。`
       : `相信谣言的人达到了 ${P2.lose} 个。看看下面哪些套路没认出来。`;
     const missed = G.log.filter((l) => !l.blocked);
     $("end-review").innerHTML = "<h3>复盘</h3>" + G.log.map((l) =>
-      `<div class="small">${l.blocked ? "✅" : "❌"} ${dot(l.t)}<b>${TRICKS[l.t].name}</b>：“${l.line}”</div>`).join("") +
+      `<div class="small">${l.blocked ? '<span class="tag ok">识破</span>' : '<span class="tag no">上当</span>'}${dot(l.t)}<b>${TRICKS[l.t].name}</b>：“${l.line}”</div>`).join("") +
       (missed.length ? `<p class="small">没认出来的套路，再读一遍它们的特征。</p>` : `<p class="small">一条都没漏。你已经能教别人识破谣言了。</p>`);
     if (win) { save.p2 = true; persist(); }
     $("btn-again").onclick = startP2;
-    $("btn-next").textContent = "📖 骗术图鉴";
+    $("btn-next").textContent = "骗术图鉴";
     $("btn-next").onclick = openDex;
     show("screen-end");
   }
@@ -365,10 +393,10 @@
     $("dex-list").innerHTML = TYPES.map((t) => {
       const T = TRICKS[t];
       const seen = save.seen[t], n = save.blocked[t] || 0;
-      const lvl = n >= 2 ? "⭐ 已能识破" : seen ? "用过" : "未解锁";
-      return `<div class="dex-item ${seen || n ? "" : "locked"}"><div class="face" style="color:${T.color}">●</div><div>` +
+      const lvl = n >= 2 ? "已能识破" : seen ? "用过" : "未解锁";
+      return `<div class="dex-item ${seen || n ? "" : "locked"}"><div class="face" style="background:${T.color}">${T.seal}</div><div>` +
         `<b>${T.name}</b> <small>${lvl}</small><p>${T.def}</p>` +
-        (seen || n ? `<p>例：“${P1_LINES[t]}”</p><p>👉 ${T.debunk}</p>` : "<p>在上半场成功用一次才能解锁</p>") + `</div></div>`;
+        (seen || n ? `<p>例：“${P1_LINES[t]}”</p><p>识破：${T.debunk}</p>` : "<p>在上半场成功用一次才能解锁</p>") + `</div></div>`;
     }).join("");
     $("screen-dex").hidden = false;
   }
@@ -383,7 +411,7 @@
   $("btn-pause").onclick = () => { $("screen-pause").hidden = false; };
   $("btn-resume").onclick = () => { $("screen-pause").hidden = true; };
   $("btn-quit").onclick = () => { $("screen-pause").hidden = true; show("screen-start"); };
-  if (save.p1) { $("btn-p2").disabled = false; $("btn-p2").textContent = "🛡️ 下半场：辟谣员"; }
+  if (save.p1) { $("btn-p2").disabled = false; }
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
