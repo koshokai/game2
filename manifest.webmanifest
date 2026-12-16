@@ -1,0 +1,17 @@
+{
+  "name": "谣言实验室",
+  "short_name": "谣言实验室",
+  "description": "先当一条谣言，再当辟谣员：在游戏里学会识破逻辑谬误。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b2340",
+  "theme_color": "#1b2340",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
