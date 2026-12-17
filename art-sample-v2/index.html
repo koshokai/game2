@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f3e7cf">
+<title>谣言实验室 · 画面样片二</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="tags"></div>
+
+<div id="ui">
+  <div class="opening" id="opening">
+    <div class="folder"><span class="folder-tab">案卷 No.1</span><h1>谣言实验室</h1><p>小镇里有一条消息，查查它是真是假</p></div>
+    <div class="clip" id="clip">
+      <i class="pin red"></i>
+      <div class="clip-mast">镇 报 · 号外</div>
+      <h2>吃西瓜籽，肚子里会长出西瓜？</h2>
+      <div class="clip-body">
+        <figure><div class="halftone" id="photo"></div><figcaption>街头传言四起（资料图）</figcaption></figure>
+        <p>据说，已经有人吞下西瓜籽后“肚子越来越大”。消息正在小镇里飞快地传开……</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud" id="hud">
+    <div class="tagcard"><i class="pin"></i><small>相信的人</small><b class="num"><span id="bel">1</span><em>/6</em></b></div>
+    <div class="mini-clip" id="mini"><i class="pin red"></i><span>号外</span>吃西瓜籽，肚子里会长出西瓜？</div>
+    <div class="tagcard right"><i class="pin"></i><small>剩余步数</small><b class="num" id="steps">8</b></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="card" id="card">
+      <i class="pin red"></i>
+      <div class="card-head"><span class="avatar" id="avatar"></span><div><b id="who">张伯</b><small id="role">住在桥边 · 爱拿邻居举例</small></div></div>
+      <p class="motto" id="motto">“我邻居就是这样，所以都这样。”</p>
+      <div class="trick" id="trick"><span class="label" id="t-label">以偏概全</span><p id="t-line">“我表哥和表姐都吞过西瓜籽，俩人都胖了——吃了籽的人全都会长西瓜！”</p></div>
+      <div class="stamp" id="stamp">识破</div>
+    </div>
+  </div>
+
+  <div class="caption" id="caption"><b>傍晚</b><span>谣言还在小镇里打转</span></div>
+</div>
+
+<script src="lib/pixi.min.js"></script>
+<script src="lib/pixi-filters.js"></script>
+<script src="assets.js"></script>
+<script src="v2.js"></script>
+</body>
+</html>
