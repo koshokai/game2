@@ -620,7 +620,7 @@
     const V = st.v || [];
     // 镜头：推近正在说话的人
     const fi = st.sel != null ? st.sel : focusI;
-    const tz = fi != null ? 1.3 : 1;
+    const tz = fi != null ? (S > 1.5 ? 1.12 : 1.3) : 1;
     const tx = fi != null ? lerp(VC[0], nodes[fi].f[0], 0.8) : VC[0], ty = fi != null ? lerp(VC[1], nodes[fi].f[1] - 26, 0.8) : VC[1];
     const kk = 1 - Math.exp(-dt * 3);
     cam.x += (tx - cam.x) * kk; cam.y += (ty - cam.y) * kk; cam.z += (tz - cam.z) * kk;
