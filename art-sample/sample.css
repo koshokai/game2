@@ -1,0 +1,110 @@
+:root {
+  --ink: #26211f;
+  --ink-soft: #4a423c;
+  --cinnabar: #b23a26;
+  --purple: #3f2552;
+  --paper: #f1e8d4;
+  --paper-edge: #d9cbb0;
+  --serif: "Serif", "Noto Serif SC", "Songti SC", serif;
+  --brush: "MaShan", "Serif", serif;
+  --hand: "MaShan", "Serif", serif;
+  --accent: "ZhiMang", "MaShan", serif;
+  --paper-tex: none;
+  --deckle: none;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #2a2430; }
+body { font-family: var(--serif); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+#stage, #stage canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#ui, #tags { position: fixed; inset: 0; pointer-events: none; }
+#tags { z-index: 1; } #ui { z-index: 2; }
+
+/* rice paper: texture generated at runtime from the painting's own silk, edges deckled */
+.paper {
+  position: relative;
+  background-color: var(--paper);
+  background-image: var(--paper-tex);
+  background-size: 360px auto;
+  -webkit-mask-image: var(--deckle); mask-image: var(--deckle);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  filter: drop-shadow(0 6px 14px rgba(20, 12, 8, .28));
+}
+.paper::after { /* faint ink rule inside the edge */
+  content: ""; position: absolute; inset: 7px; border: 1px solid rgba(60, 44, 30, .16); border-radius: 2px; pointer-events: none;
+}
+
+/* ---------- title ---------- */
+.title { position: absolute; left: 50%; top: 21%; width: max-content; transform: translate(-50%, -50%); display: flex; align-items: center; transition: opacity .9s, transform 1.2s cubic-bezier(.3, .7, .2, 1); }
+.title-paper { padding: 22px 40px 18px; text-align: center; }
+.title h1 { white-space: nowrap; font-family: var(--brush); font-weight: 400; font-size: clamp(40px, 11vw, 76px); line-height: 1; letter-spacing: .08em; color: var(--ink); }
+.title p { font-family: var(--serif); font-weight: 500; font-size: clamp(14px, 3.6vw, 17px); letter-spacing: .4em; margin-top: 10px; color: var(--ink-soft); }
+.title .seal-red.big { margin-left: -14px; margin-top: 70px; transform: rotate(-4deg); }
+.title.out { opacity: 0; transform: translate(-50%, -64%) scale(.94); }
+
+.seal-red, .seal-purple, .seal-ink, .card-seal {
+  font-family: var(--brush); color: #f6ead6; display: grid; place-items: center; line-height: 1;
+  border-radius: 5px; box-shadow: inset 0 0 0 2px rgba(255, 240, 220, .25);
+}
+.seal-red { background: var(--cinnabar); }
+.seal-red.big { width: 58px; height: 58px; font-size: 40px; z-index: 2; }
+.seal-purple { background: var(--purple); width: 40px; height: 40px; font-size: 27px; }
+.seal-ink { background: #2d2a2c; width: 40px; height: 40px; font-size: 27px; }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; justify-content: space-between; padding: 0 12px; opacity: 0; transform: translateY(-14px); transition: opacity .8s, transform .8s; }
+.hud.on { opacity: 1; transform: none; }
+.medal { display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; }
+.medal.right { padding: 9px 10px 9px 16px; }
+.medal small { display: block; font-size: 12px; font-weight: 500; letter-spacing: .12em; color: var(--ink-soft); }
+.medal .num { font-family: var(--brush); font-weight: 400; font-size: 30px; line-height: 1; display: inline-block; }
+.medal .num i { font-style: normal; font-size: 18px; color: var(--ink-soft); margin-left: 3px; }
+.medal.right > div { text-align: right; }
+.num.flip { animation: flip .7s cubic-bezier(.3, 1.6, .5, 1); color: var(--purple); }
+@keyframes flip { 0% { transform: scale(1.9) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ---------- rumour banner ---------- */
+.rumor {
+  position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 72px); transform: translate(-50%, -8px);
+  font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .06em; white-space: nowrap;
+  color: #f3e6f0; background: linear-gradient(90deg, rgba(40, 22, 54, 0), rgba(40, 22, 54, .86) 14%, rgba(40, 22, 54, .86) 86%, rgba(40, 22, 54, 0));
+  padding: 8px 34px; opacity: 0; transition: opacity .8s, transform .8s;
+}
+.rumor .tag { font-family: var(--brush); font-weight: 400; font-size: 18px; color: #d9b6e8; margin-right: 10px; }
+.rumor.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- dialogue panel ---------- */
+.panel { position: absolute; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .8s cubic-bezier(.3, .7, .2, 1); }
+.panel.on { opacity: 1; transform: none; }
+.sheet { width: min(100%, 560px); padding: 18px 20px 18px; }
+.who { display: flex; align-items: baseline; gap: 10px; }
+.who b { font-family: var(--brush); font-weight: 400; font-size: 30px; line-height: 1; }
+.who span { font-size: 13px; font-weight: 500; letter-spacing: .14em; color: var(--ink-soft); }
+.motto { font-family: var(--hand); font-size: 20px; letter-spacing: .02em; line-height: 1.35; margin-top: 8px; color: #2d2420; transition: opacity .4s; }
+.card { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(70, 50, 34, .28); opacity: 0; transform: translateX(18px); transition: opacity .6s, transform .6s; }
+.card.on { opacity: 1; transform: none; }
+.card-seal { flex: none; width: 46px; height: 46px; font-size: 31px; background: var(--purple); transform: rotate(-3deg); }
+.card b { font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: .1em; color: var(--purple); }
+.card p { font-size: 15.5px; line-height: 1.6; font-weight: 500; margin-top: 2px; color: var(--ink); }
+.panel.debunk .card-seal { background: var(--cinnabar); }
+.panel.debunk .card b { color: var(--cinnabar); }
+.fade-swap { animation: swap .6s ease; }
+@keyframes swap { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+
+/* ---------- dusk caption ---------- */
+.caption { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); text-align: center; color: #f6ebdc; font-family: var(--serif); font-weight: 500; font-size: 17px; letter-spacing: .3em; text-shadow: 0 2px 16px rgba(20, 8, 20, .8), 0 0 2px rgba(20, 8, 20, .7); opacity: 0; transition: opacity 1.6s; white-space: nowrap; }
+.caption span { display: block; font-family: var(--accent); font-size: 64px; letter-spacing: .2em; margin-bottom: 4px; }
+.caption.on { opacity: 1; }
+
+/* ---------- villager name tags ---------- */
+.ntag { position: absolute; left: 0; top: 0; transform-origin: 50% 0; font-family: var(--serif); font-weight: 700; font-size: 14px; letter-spacing: .12em; padding: 3px 7px 3px 9px; color: var(--ink); background: rgba(243, 234, 214, .9); border-radius: 2px; box-shadow: 0 2px 6px rgba(30, 20, 10, .25); white-space: nowrap; will-change: transform; }
+.ntag.bel { background: rgba(52, 30, 68, .92); color: #f0e2f4; }
+.ntag.saw { background: rgba(178, 58, 38, .94); color: #fff3e8; }
+
+@media (min-width: 760px) {
+  .hud { padding: 0 22px; }
+  .rumor { font-size: 17px; top: 26px; }
+  .panel { left: auto; right: 28px; bottom: 28px; width: 470px; }
+  .title { top: 30%; }
+  .caption { top: 30%; }
+  .motto { font-size: 23px; }
+}

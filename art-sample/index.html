@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a2430">
+<title>谣言实验室 · 画面样片</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="sample.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="ui">
+  <div class="title" id="title">
+    <div class="paper title-paper">
+      <h1>谣言实验室</h1>
+      <p>第一幕 · 西瓜籽</p>
+    </div>
+    <div class="seal-red big">谣</div>
+  </div>
+
+  <div class="hud" id="hud">
+    <div class="paper medal">
+      <span class="seal-purple">信</span>
+      <div><small>相信的人</small><b class="num"><span id="bel">1</span><i>/ 6</i></b></div>
+    </div>
+    <div class="paper medal right">
+      <div><small>剩余步数</small><b class="num" id="steps">8</b></div>
+      <span class="seal-ink">步</span>
+    </div>
+  </div>
+
+  <div class="rumor" id="rumor"><span class="tag">谣言</span>吃西瓜籽，肚子里会长出西瓜</div>
+
+  <div class="panel" id="panel">
+    <div class="paper sheet">
+      <div class="who"><b id="who-name">张伯</b><span id="who-role">隔壁的张伯</span></div>
+      <p class="motto" id="motto">“我邻居就是这样，所以都这样。”</p>
+      <div class="card" id="card">
+        <span class="card-seal" id="card-seal">偏</span>
+        <div><b id="card-name">以偏概全</b><p id="card-line">“我表哥和表姐都吞过西瓜籽，俩人都胖了——吃了籽的人全都会长西瓜！”</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption" id="caption"><span>日暮</span>谣言还在村里游荡</div>
+</div>
+<div id="tags"></div>
+
+<script src="lib/pixi.min.js"></script>
+<script src="lib/pixi-filters.js"></script>
+<script src="assets.js"></script>
+<script src="sample.js"></script>
+</body>
+</html>
