@@ -13,55 +13,74 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-screen="screen-start">
 <div id="app">
 
-  <!-- 舞台：水墨村落地图 -->
-  <div id="stage">
-    <canvas id="map"></canvas>
-    <div class="hud" id="hud" hidden>
-      <div class="hud-cell"><small id="hud-mode">我是谣言</small><b><span id="hud-bel">1</span><span class="of" id="hud-bel-goal">/ 6</span></b><small>相信的人</small></div>
-      <div class="hud-cell right"><small id="hud-turn-label">剩余步数</small><b id="hud-turn">8</b></div>
-      <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+  <!-- 舞台：全屏水墨村落，界面都浮在上面 -->
+  <div id="stage"><canvas id="map"></canvas></div>
+
+  <div class="hud" id="hud" data-occlude="top" hidden>
+    <div class="medal">
+      <span class="medal-seal">信</span>
+      <div class="medal-txt"><small id="hud-mode">我是谣言</small><b class="num"><span id="hud-bel">1</span><span class="of" id="hud-bel-goal">/ 6</span></b><small class="cap">相信的人</small></div>
     </div>
-    <div class="title-plaque" id="plaque">
-      <div class="seal">谣</div>
+    <div class="hud-right">
+      <div class="medal right">
+        <div class="medal-txt"><small id="hud-turn-label">剩余步数</small><b class="num" id="hud-turn">8</b></div>
+        <span class="medal-seal ink" id="hud-turn-seal">步</span>
+      </div>
+      <button class="icon-btn" id="btn-pause" aria-label="暂停"><i></i><i></i></button>
+    </div>
+  </div>
+
+  <div class="title-plaque" id="plaque" data-occlude="top">
+    <div class="board">
       <h1>谣言实验室</h1>
+      <div class="seal">谣</div>
     </div>
   </div>
 
   <section id="screen-start" class="screen active">
-    <p class="lead">想知道谣言为什么骗得了人？先<b>当一回谣言</b>，再<b>当一回辟谣员</b>。</p>
-    <div class="ledger-card">
-      <div class="kv"><span>上半</span><b>我是谣言：8 步之内让 6 个村民相信你</b></div>
-      <div class="kv"><span>下半</span><b>我是辟谣员：6 轮之内，别让相信谣言的人达到 4 个</b></div>
-      <div class="kv"><span>窍门</span><b>每个人只吃某一种骗术，听听他的口头禅</b></div>
-    </div>
-    <button class="btn primary big" id="btn-p1">上半场 · 我是谣言</button>
-    <div class="row">
-      <button class="btn ghost" id="btn-p2" disabled>下半场 · 辟谣员</button>
-      <button class="btn ghost" id="btn-dex-start">骗术图鉴</button>
+    <div class="sheet" data-occlude="bottom">
+      <p class="lead">想知道谣言为什么骗得了人？先<b>当一回谣言</b>，再<b>当一回辟谣员</b>。</p>
+      <div class="ledger-card">
+        <div class="kv"><span>上半</span><b>我是谣言：8 步之内让 6 个村民相信你</b></div>
+        <div class="kv"><span>下半</span><b>我是辟谣员：6 轮之内，别让相信谣言的人达到 4 个</b></div>
+        <div class="kv"><span>窍门</span><b>每个人只吃某一种骗术，听听他的口头禅</b></div>
+      </div>
+      <button class="btn primary big" id="btn-p1">上半场 · 我是谣言</button>
+      <div class="row">
+        <button class="btn wood" id="btn-p2" disabled>下半场 · 辟谣员</button>
+        <button class="btn ghost" id="btn-dex-start">骗术图鉴</button>
+      </div>
     </div>
   </section>
 
   <section id="screen-game" class="screen">
-    <div class="rumor" id="rumor-line"></div>
-    <div class="info" id="info">点一个<b>发光</b>的村民，选一种说法去骗他。</div>
+    <div class="rumor" id="rumor-line" data-occlude="top"></div>
+    <div class="sheet game-sheet" id="game-sheet" data-occlude="bottom">
+      <button class="grip" id="grip" aria-label="收起"></button>
+      <div class="say">
+        <div class="face hint" id="say-face"></div>
+        <div class="bubble"><div class="info" id="info">点一个<b>发光</b>的村民，选一种说法去骗他。</div></div>
+      </div>
+      <div class="fold">
+        <!-- 上半场：骗术符 -->
+        <div class="hand" id="hand"></div>
 
-    <!-- 上半场：骗术卡 -->
-    <div class="hand" id="hand"></div>
-
-    <!-- 下半场：谣言动向 + 疫苗 -->
-    <div id="p2-panel" hidden>
-      <div class="threats" id="threats"></div>
-      <div class="goalbar"><span class="tokens">还能教 <b id="tokens">2</b> 次</span><span>先点村民，再选他要学会识破的骗术</span></div>
-      <div class="vaccines" id="vaccines"></div>
-      <button class="btn primary big" id="btn-resolve">让谣言行动</button>
+        <!-- 下半场：谣言动向 + 疫苗 -->
+        <div id="p2-panel" hidden>
+          <div class="threats" id="threats"></div>
+          <div class="goalbar"><span class="tokens">还能教 <b id="tokens">2</b> 次</span><span>先点村民，再选他要学会识破的骗术</span></div>
+          <div class="vaccines" id="vaccines"></div>
+          <button class="btn wood big" id="btn-resolve">让谣言行动</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="screen-msg" class="overlay" hidden>
-    <div class="panel paper">
+  <section id="screen-msg" class="overlay low" hidden>
+    <div class="panel scroll">
       <div class="big-seal" id="msg-art">破</div>
       <div class="panel-title" id="msg-title"></div>
       <div id="msg-body" class="ledger"></div>
@@ -70,19 +89,21 @@
   </section>
 
   <section id="screen-end" class="screen">
-    <div class="big-seal" id="end-art">胜</div>
-    <div class="panel-title big" id="end-title"></div>
-    <p id="end-sub" class="lead center"></p>
-    <div class="ledger-card" id="end-review"></div>
-    <div class="row">
-      <button class="btn primary" id="btn-again">再来一次</button>
-      <button class="btn ghost" id="btn-next">下一步</button>
+    <div class="sheet end-sheet" data-occlude="bottom">
+      <div class="big-seal" id="end-art">胜</div>
+      <div class="panel-title big" id="end-title"></div>
+      <p id="end-sub" class="lead center"></p>
+      <div class="ledger-card review" id="end-review"></div>
+      <div class="row">
+        <button class="btn primary" id="btn-again">再来一次</button>
+        <button class="btn wood" id="btn-next">下一步</button>
+      </div>
+      <button class="btn ghost" id="btn-home">回到首页</button>
     </div>
-    <button class="btn ghost" id="btn-home">回到首页</button>
   </section>
 
   <section id="screen-dex" class="overlay" hidden>
-    <div class="panel paper">
+    <div class="panel scroll">
       <div class="panel-title">骗术图鉴</div>
       <div id="dex-list"></div>
       <button class="btn primary" id="btn-dex-close">合上</button>
@@ -90,7 +111,7 @@
   </section>
 
   <section id="screen-pause" class="overlay" hidden>
-    <div class="panel paper">
+    <div class="panel scroll">
       <div class="panel-title">歇一会儿</div>
       <button class="btn primary" id="btn-resume">继续</button>
       <button class="btn ghost" id="btn-quit">回到首页</button>

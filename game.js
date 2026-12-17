@@ -110,8 +110,25 @@
     screens.forEach((s) => $(s).classList.toggle("active", s === id));
     $("plaque").hidden = id !== "screen-start";
     $("hud").hidden = id !== "screen-game";
+    document.body.dataset.screen = id;
+    document.body.classList.toggle("p2", !!(G && G.phase === 2));
+    $("game-sheet").classList.remove("min");
+    VM.relayout();
     window.scrollTo(0, 0);
   }
+  // ---------- 表现：说话的人、计数跳动、出错抖一下 ----------
+  const faces = {};
+  const faceOf = (i) => faces[VILLAGERS[i].look] || (faces[VILLAGERS[i].look] = Ink.portrait(VILLAGERS[i].look, 70, 96, { s: 1.05 }));
+  function say(i, html) {
+    const f = $("say-face");
+    f.className = "face" + (i == null ? " hint" : "");
+    f.innerHTML = i == null ? "" : `<img alt="" src="${faceOf(i)}">`;
+    void f.offsetWidth; f.classList.add("pop");
+    $("info").innerHTML = html;
+    $("info").classList.remove("pop"); void $("info").offsetWidth; $("info").classList.add("pop");
+  }
+  function bump(id) { const el = $(id).closest(".num") || $(id); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  function jolt() { const el = $("game-sheet"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
   function msg(art, title, body, cb, tone) {
     $("msg-art").textContent = art; $("msg-art").className = "big-seal" + (tone ? " " + tone : ""); $("msg-title").textContent = title; $("msg-body").innerHTML = body;
     $("screen-msg").hidden = false;
@@ -140,8 +157,10 @@
   VM.init($("map"), VILLAGERS, EDGES, (i) => ({ key: VILLAGERS[i].look, s: VILLAGERS[i].s }));
   const idleVillage = freshVillage();
   VM.bind(() => {
-    if (!G || !$("screen-game").classList.contains("active") && !$("screen-end").classList.contains("active")) return { v: idleVillage, tricks: TRICKS };
-    const st = { v: G.v, sel: G.sel, tricks: TRICKS };
+    if (!G || !$("screen-game").classList.contains("active") && !$("screen-end").classList.contains("active")) return { v: idleVillage, tricks: TRICKS, time: 0.08 };
+    // 一轮一轮过去，天色从早到暮
+    const time = G.phase === 1 ? (P1.moves - G.moves) / P1.moves : Math.max(0, G.round - 1) / (P2.rounds - 1);
+    const st = { v: G.v, sel: G.sel, tricks: TRICKS, time };
     if (G.phase === 1 && !G.busy) st.reach = new Set(G.v.filter((x) => reachable(x.i)).map((x) => x.i));
     if (G.phase === 2 && G.threats && G.threats.length) {
       st.targets = new Set(G.threats.map((t) => t.target));
@@ -153,7 +172,10 @@
   VM.onPick((i) => { if (G && $("screen-game").classList.contains("active") && !G.busy) tapVillager(i); });
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const sourceOf = (i) => NB[i].find((j) => G.v[j].believer);
-  function drawVillage() { $("hud-bel").textContent = believers(); }
+  function drawVillage() {
+    const b = String(believers());
+    if ($("hud-bel").textContent !== b) { $("hud-bel").textContent = b; bump("hud-bel"); }
+  }
 
   // 首页：村里人交头接耳，墨迹沿小路来回走
   (async function whisper() {
@@ -176,7 +198,8 @@
       if (reachable(i)) html += `<br>→ 选下面一张骗术卡去骗他`;
       else if (!x.believer && !x.clear) html += `<br><small>他身边还没有人信，谣言传不到他。</small>`;
     }
-    $("info").innerHTML = html;
+    say(i, html);
+    if (!G.tappedOnce) { G.tappedOnce = true; $("rumor-line").classList.add("min"); VM.relayout(); }
     drawVillage();
     if (G.phase === 1) drawHand(); else { drawThreats(); drawVaccines(); }
   }
@@ -189,7 +212,8 @@
     $("hud-turn-label").textContent = "剩余步数";
     $("hud-turn").textContent = G.moves;
     $("rumor-line").innerHTML = `你是一条谣言：“<b>${P1_RUMOR}</b>”。<br><small>阿强已经信了你，从他身边的人开始传。</small>`;
-    $("info").innerHTML = "点一个<b>发光</b>的村民，看看他的口头禅，再选一种说法去骗他。";
+    say(null, "点一个<b>发光</b>的村民，看看他的口头禅，再选一种说法去骗他。");
+    $("rumor-line").classList.remove("min");
     $("hand").hidden = false; $("p2-panel").hidden = true;
     show("screen-game");
     drawVillage(); drawHand();
@@ -198,9 +222,9 @@
   function drawHand() {
     const h = $("hand");
     const can = !G.busy && G.sel !== null && reachable(G.sel);
-    h.innerHTML = TYPES.map((t) =>
-      `<button class="card-trick" data-t="${t}" ${can ? "" : "disabled"}>` +
-      `<div class="tname">${dot(t)}${TRICKS[t].name}</div><div>${P1_LINES[t]}</div></button>`).join("");
+    h.innerHTML = TYPES.map((t, k) =>
+      `<button class="card-trick" data-t="${t}" style="--c:${TRICKS[t].color};--r:${[-2.2, 1.6, -1, 2.2, -1.6][k]}deg;--k:${k}" ${can ? "" : "disabled"}>` +
+      `<i class="sm">${TRICKS[t].seal}</i><div class="tname">${TRICKS[t].name}</div><div class="tline">${P1_LINES[t]}</div></button>`).join("");
     h.querySelectorAll("button").forEach((b) => (b.onclick = () => playTrick(b.dataset.t)));
   }
 
@@ -209,7 +233,7 @@
     const i = G.sel, x = G.v[i];
     G.busy = true;
     G.moves--;
-    $("hud-turn").textContent = G.moves;
+    $("hud-turn").textContent = G.moves; bump("hud-turn");
     drawHand();
     const ok = x.weak === t && !x.immune[t];
     await VM.spread(sourceOf(i), i, ok);
@@ -220,8 +244,8 @@
       G.sel = null;
       VM.believe(i);
       drawVillage();
-      $("info").innerHTML = `<div><b>${x.name}</b>：“啊？真的吗！我得赶紧告诉别人！”</div>` +
-        `<small>“${TRICKS[t].name}”正好戳中了他——他的口头禅就是“${x.motto}”</small>`;
+      say(i, `<div><b>${x.name}</b>：“啊？真的吗！我得赶紧告诉别人！”</div>` +
+        `<small>“${TRICKS[t].name}”正好戳中了他——他的口头禅就是“${x.motto}”</small>`);
       await sleep(900);
       G.busy = false;
       drawHand();
@@ -231,6 +255,7 @@
     x.clear = true;
     x.immune[t] = true;
     VM.seeThrough(i);
+    VM.shake(7); jolt();
     const told = [];
     await sleep(700);
     NB[i].forEach((j, n) => { const y = G.v[j]; if (!y.believer && !y.immune[t]) { y.immune[t] = true; told.push(y.name); setTimeout(() => VM.stamp(j, TRICKS[t].seal, TRICKS[t].color), n * 160); } });
@@ -279,6 +304,7 @@
     $("hud-turn-label").textContent = "第几轮";
     $("rumor-line").innerHTML = `谣言又来了，阿强已经信了。每轮它会对两个人下手——<b>读它说的话，认出用的是哪种骗术</b>，提前教会那个人识破它。<br><small>教会一个人，他的邻居也会跟着学会。</small>`;
     $("hand").hidden = true; $("p2-panel").hidden = false;
+    $("rumor-line").classList.remove("min");
     show("screen-game");
     nextRound();
   }
@@ -287,7 +313,7 @@
     G.round++;
     G.tokens = Math.min(P2.maxTokens, G.tokens + P2.tokensPerRound);
     G.placed = [];
-    $("hud-turn").textContent = `${G.round}/${P2.rounds}`;
+    $("hud-turn").textContent = `${G.round}/${P2.rounds}`; bump("hud-turn");
     // 谣言挑选目标
     const frontier = G.v.filter((x, i) => !x.believer && NB[i].some((j) => G.v[j].believer)).map((x) => x.i);
     shuffle(frontier);
@@ -297,7 +323,7 @@
       return { target, t, line: G.bank[t].pop() };
     });
     G.sel = null;
-    $("info").innerHTML = "读谣言要说的话，点那张卡（或地图上的村民），再选他要学会识破的骗术。";
+    say(null, "读谣言要说的话，点那张卡（或地图上的村民），再选他要学会识破的骗术。");
     drawThreats(); drawVillage(); drawVaccines();
     if (!G.threats.length) resolveRound();
   }
@@ -308,6 +334,7 @@
       const safe = x.immune[th.t];
       return `<div class="threat${G.sel === th.target ? " sel" : ""}${safe ? " safe" : ""}" data-i="${th.target}"><span class="who">谣言 → ${x.name}</span>：“${th.line}”${safe ? '<small class="ok">他已经会识破这一招</small>' : ""}</div>`;
     }).join("");
+    $("threats").classList.toggle("picking", G.sel !== null && G.threats.some((th) => th.target === G.sel));
     $("threats").querySelectorAll(".threat").forEach((el) => (el.onclick = () => { if (!G.busy) tapVillager(+el.dataset.i); }));
     $("tokens").textContent = G.tokens;
   }
@@ -315,23 +342,24 @@
   function drawVaccines() {
     const box = $("vaccines");
     const can = !G.busy && G.sel !== null && !G.v[G.sel].believer && G.tokens > 0;
-    box.innerHTML = TYPES.map((t) =>
-      `<button class="vac" data-t="${t}" ${can && !G.v[G.sel].immune[t] ? "" : "disabled"}>` +
-      `<b>${dot(t)}${TRICKS[t].name}</b><span>${TRICKS[t].def}</span></button>`).join("");
+    box.innerHTML = TYPES.map((t, k) =>
+      `<button class="vac" data-t="${t}" style="--c:${TRICKS[t].color};--r:${[-1.6, 1.2, -0.8, 1.6, -1.2][k]}deg" ${can && !G.v[G.sel].immune[t] ? "" : "disabled"}>` +
+      `<i class="sm">${TRICKS[t].seal}</i><b>${TRICKS[t].name}</b><span>${TRICKS[t].def}</span></button>`).join("");
     box.querySelectorAll("button").forEach((b) => (b.onclick = () => vaccinate(b.dataset.t)));
+    // 没选中能教的人时，先把疫苗收起来，给地图腾地方
+    box.hidden = !can;
     $("tokens").textContent = G.tokens;
   }
 
   function vaccinate(t) {
     const i = G.sel, x = G.v[i];
     G.tokens--;
-    const taught = [x.name];
+    const taught = [x.name], taughtIdx = [];
     x.immune[t] = true;
-    NB[i].forEach((j) => { const y = G.v[j]; if (!y.believer && !y.immune[t]) { y.immune[t] = true; taught.push(y.name); } });
+    NB[i].forEach((j) => { const y = G.v[j]; if (!y.believer && !y.immune[t]) { y.immune[t] = true; taught.push(y.name); taughtIdx.push(j); } });
     G.placed.push({ who: x.name, t });
-    VM.stamp(i, TRICKS[t].seal, TRICKS[t].color);
-    NB[i].forEach((j, n) => { if (taught.includes(G.v[j].name)) setTimeout(() => VM.stamp(j, TRICKS[t].seal, TRICKS[t].color), 200 + n * 140); });
-    $("info").innerHTML = `你教会了 <b>${taught.join("、")}</b> 识破“${TRICKS[t].name}”：${TRICKS[t].debunk}`;
+    VM.teach(i, taughtIdx, TRICKS[t].seal, TRICKS[t].color);
+    say(i, `你教会了 <b>${taught.join("、")}</b> 识破“${TRICKS[t].name}”：${TRICKS[t].debunk}`);
     G.sel = null;
     drawThreats(); drawVillage(); drawVaccines();
   }
@@ -345,6 +373,8 @@
       if (x.believer) continue;
       const blocked = !!x.immune[th.t];
       const src = sourceOf(th.target);
+      VM.focus(th.target);
+      await sleep(350);
       if (src !== undefined) await VM.spread(src, th.target, !blocked);
       if (blocked) {
         VM.seeThrough(th.target);
@@ -353,6 +383,7 @@
       } else {
         x.believer = true;
         VM.believe(th.target);
+        VM.shake(5);
         lines.push(`<div><span class="tag no">上当</span><b>${x.name}</b> 信了。<span class="small">谣言用的是 ${dot(th.t)}<b>${TRICKS[th.t].name}</b>：${TRICKS[th.t].def}。</span></div>`);
       }
       G.log.push({ line: th.line, t: th.t, who: x.name, blocked });
@@ -360,6 +391,7 @@
       await sleep(800);
     }
     persist();
+    VM.focus(null);
     G.threats = [];
     drawThreats();
     drawVillage();
@@ -408,6 +440,8 @@
   $("btn-home").onclick = () => show("screen-start");
   $("btn-dex-start").onclick = openDex;
   $("btn-dex-close").onclick = () => { $("screen-dex").hidden = true; };
+  $("grip").onclick = () => { $("game-sheet").classList.toggle("min"); VM.relayout(); };
+  $("rumor-line").onclick = () => { $("rumor-line").classList.toggle("min"); VM.relayout(); };
   $("btn-pause").onclick = () => { $("screen-pause").hidden = false; };
   $("btn-resume").onclick = () => { $("screen-pause").hidden = true; };
   $("btn-quit").onclick = () => { $("screen-pause").hidden = true; show("screen-start"); };
